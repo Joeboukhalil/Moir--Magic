@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pixel Illusion Workspace</title>
+    <style>
+        :root {
+            --bg: #090d16;
+            --panel-bg: rgba(22, 28, 45, 0.6);
+            --accent: #6366f1;
+            --accent-glow: rgba(99, 102, 241, 0.3);
+            --text: #f1f5f9;
+            --text-muted: #64748b;
+            --border: rgba(255, 255, 255, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(168, 85, 247, 0.15) 0px, transparent 50%);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem 1rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            background: linear-gradient(to right, #a855f7, #6366f1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        header p {
+            color: #94a3b8;
+            font-size: 1rem;
+        }
+
+        .workspace {
+            width: 100%;
+            max-width: 1200px;
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 900px) {
+            .workspace {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: var(--panel-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+        }
+
+        .panel-title {
+            font-size: 1.15rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: #e2e8f0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .upload-area {
+            border: 2px dashed rgba(99, 102, 241, 0.3);
+            border-radius: 14px;
+            padding: 2rem 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: rgba(15, 23, 42, 0.4);
+            margin-bottom: 1.5rem;
+        }
+
+        .upload-area:hover {
+            border-color: var(--accent);
+            background: rgba(99, 102, 241, 0.04);
+        }
+
+        .upload-area svg {
+            stroke: var(--accent);
+            margin-bottom: 0.5rem;
+        }
+
+        .upload-area p {
+            font-size: 0.9rem;
+            color: #94a3b8;
+        }
+
+        #file-input { display: none; }
+
+        .control-block {
+            margin-bottom: 1.5rem;
+        }
+
+        .control-block label {
+            display: block;
+            font-size: 0.85rem;
+            color: #94a3b8;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .select-input {
+            width: 100%;
+            background: #0f172a;
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 0.75rem;
+            border-radius: 10px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        /* Combined Slider + Number Input wrapper */
+        .input-row {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .range-slider {
+            flex-grow: 1;
+            -webkit-appearance: none;
+            appearance: none;
+            height: 6px;
+            border-radius: 3px;
+            background: #1e293b;
+            outline: none;
+        }
+
+        .range-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--accent);
+            cursor: pointer;
+            box-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        .number-input {
+            width: 70px;
+            background: #0f172a;
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 0.5rem;
+            border-radius: 8px;
+            text-align: center;
+            outline: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .number-input::-webkit-inner-spin-button,
+        .number-input::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .source-thumbnail {
+            margin-top: auto;
+            border-top: 1px solid var(--border);
+            padding-top: 1.5rem;
+        }
+
+        .thumb-wrap {
+            width: 100%;
+            height: 120px;
+            background: #070a12;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .thumb-wrap img {
+            max-width: 100%;
+            max-height: 100%;
+            image-rendering: pixelated;
+            object-fit: contain;
+        }
+
+        .display-panel {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .canvas-container {
+            flex-grow: 1;
+            background: #05070c;
+            border-radius: 16px;
+            border: 1px solid rgba(255,255,255,0.03);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 450px;
+            position: relative;
+            overflow: auto;
+            padding: 1rem;
+        }
+
+        canvas {
+            max-width: 100%;
+            max-height: 600px;
+            box-shadow: 0 15px 45px rgba(0,0,0,0.7);
+            object-fit: contain;
+        }
+
+        .placeholder {
+            color: #334155;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        .action-bar {
+            margin-top: 1.5rem;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #818cf8 0%, var(--accent) 100%);
+            color: white;
+            border: none;
+            padding: 0.9rem 2rem;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 20px var(--accent-glow);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 24px rgba(99, 102, 241, 0.5);
+        }
+
+        .btn:disabled {
+            background: #1e293b;
+            color: #475569;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Pixel Illusion Generator</h1>
+        <p>Converts your small pixel art assets into high-contrast moiré illusion or visual perception illusion.</p>
+    </header>
+
+    <div class="workspace">
+        <div class="panel">
+            <div class="panel-title">Configuration</div>
+            
+            <div class="upload-area" id="drop-zone" onclick="document.getElementById('file-input').click()">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <p>Drop pixel art or <b>Browse</b></p>
+                <input type="file" id="file-input" accept="image/*">
+            </div>
+
+            <div class="control-block">
+                <label for="illusion-style">Illusion Style</label>
+                <select id="illusion-style" class="select-input">
+                    <option value="lines">Shifted Vertical Lines</option>
+                    <option value="checker">Kinetic Micro-Grid</option>
+                </select>
+            </div>
+
+            <div class="control-block">
+                <label>Output Resolution / Scale (%)</label>
+                <div class="input-row">
+                    <input type="range" id="resolution-scale" class="range-slider" min="10" max="100" value="50">
+                    <input type="number" id="resolution-scale-num" class="number-input" min="10" max="100" value="50">%
+                </div>
+            </div>
+
+            <div class="control-block">
+                <label>Contrast Strength (%)</label>
+                <div class="input-row">
+                    <input type="range" id="illusion-strength" class="range-slider" min="10" max="100" value="60">
+                    <input type="number" id="illusion-strength-num" class="number-input" min="10" max="100" value="60">%
+                </div>
+            </div>
+
+            <div class="source-thumbnail">
+                <label style="display:block; font-size:0.85rem; color:#94a3b8; margin-bottom:0.5rem;">Input Asset Loaded:</label>
+                <div class="thumb-wrap">
+                    <span id="thumb-placeholder" style="color:#334155; font-size:0.85rem;">None</span>
+                    <img id="source-img" style="display:none;">
+                </div>
+            </div>
+        </div>
+
+        <div class="panel display-panel">
+            <div class="panel-title">Generated Illusion (B&W)</div>
+            
+            <div class="canvas-container">
+                <div id="canvas-placeholder" class="placeholder">Upload your pixel art file to generate illusion patterns</div>
+                <canvas id="output-canvas" style="display: none;"></canvas>
+            </div>
+
+            <div class="action-bar">
+                <button class="btn" id="download-btn" disabled>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    Save Illusion Image
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const fileInput = document.getElementById('file-input');
+        const dropZone = document.getElementById('drop-zone');
+        const sourceImg = document.getElementById('source-img');
+        const thumbPlaceholder = document.getElementById('thumb-placeholder');
+        const canvasPlaceholder = document.getElementById('canvas-placeholder');
+        const canvas = document.getElementById('output-canvas');
+        const ctx = canvas.getContext('2d');
+        const downloadBtn = document.getElementById('download-btn');
+
+        const styleSelect = document.getElementById('illusion-style');
+        
+        // Slider + Number inputs pairs
+        const scaleSlider = document.getElementById('resolution-scale');
+        const scaleNum = document.getElementById('resolution-scale-num');
+        const strengthSlider = document.getElementById('illusion-strength');
+        const strengthNum = document.getElementById('illusion-strength-num');
+
+        let isLoaded = false;
+
+        // Sync helper to tie sliders and custom typed values together cleanly
+        function syncInputs(slider, numField) {
+            slider.addEventListener('input', () => {
+                numField.value = slider.value;
+                renderIllusion();
+            });
+            numField.addEventListener('input', () => {
+                let val = parseInt(numField.value) || 0;
+                if (val < parseInt(numField.min)) val = parseInt(numField.min);
+                if (val > parseInt(numField.max)) val = parseInt(numField.max);
+                slider.value = val;
+                renderIllusion();
+            });
+            numField.addEventListener('blur', () => {
+                // Ensure proper display sync when user stops typing
+                numField.value = slider.value;
+            });
+        }
+
+        syncInputs(scaleSlider, scaleNum);
+        syncInputs(strengthSlider, strengthNum);
+
+        // Core Event Listeners
+        dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.style.borderColor = 'var(--accent)'; });
+        dropZone.addEventListener('dragleave', () => { dropZone.style.borderColor = 'rgba(99, 102, 241, 0.3)'; });
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            if (e.dataTransfer.files.length) handleImageFile(e.dataTransfer.files[0]);
+        });
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length) handleImageFile(e.target.files[0]);
+        });
+
+        styleSelect.addEventListener('change', renderIllusion);
+
+        function handleImageFile(file) {
+            if (!file.type.startsWith('image/')) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                sourceImg.src = e.target.result;
+                sourceImg.onload = function() {
+                    thumbPlaceholder.style.display = 'none';
+                    sourceImg.style.display = 'block';
+                    canvasPlaceholder.style.display = 'none';
+                    canvas.style.display = 'block';
+                    isLoaded = true;
+                    renderIllusion();
+                    downloadBtn.disabled = false;
+                }
+            }
+            reader.readAsDataURL(file);
+        }
+
+        function renderIllusion() {
+            if (!isLoaded) return;
+
+            let srcW = sourceImg.naturalWidth;
+            let srcH = sourceImg.naturalHeight;
+            const MAX_SIZE = 128; 
+
+            if (srcW > MAX_SIZE || srcH > MAX_SIZE) {
+                if (srcW > srcH) {
+                    srcH = Math.round((srcH * MAX_SIZE) / srcW);
+                    srcW = MAX_SIZE;
+                } else {
+                    srcW = Math.round((srcW * MAX_SIZE) / srcH);
+                    srcH = MAX_SIZE;
+                }
+            }
+
+            const vCanvas = document.createElement('canvas');
+            vCanvas.width = srcW;
+            vCanvas.height = srcH;
+            const vCtx = vCanvas.getContext('2d');
+            vCtx.imageSmoothingEnabled = false;
+            vCtx.drawImage(sourceImg, 0, 0, srcW, srcH);
+            const imgData = vCtx.getImageData(0, 0, srcW, srcH).data;
+
+            // Map the 10-100% resolution setting smoothly down to safe 4-24px blocks
+            const percentageScale = parseInt(scaleSlider.value);
+            const scale = Math.round(4 + ((percentageScale - 10) / 90) * 20);
+            
+            const strength = parseInt(strengthSlider.value) / 100;
+            const style = styleSelect.value;
+
+            canvas.width = srcW * scale;
+            canvas.height = srcH * scale;
+
+            ctx.fillStyle = '#fff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            for (let y = 0; y < srcH; y++) {
+                for (let x = 0; x < srcW; x++) {
+                    const idx = (y * srcW + x) * 4;
+                    const r = imgData[idx];
+                    const g = imgData[idx + 1];
+                    const b = imgData[idx + 2];
+                    const a = imgData[idx + 3];
+
+                    let brightness = a < 15 ? 255 : (r * 0.299 + g * 0.587 + b * 0.114);
+                    
+                    const outX = x * scale;
+                    const outY = y * scale;
+
+                    if (style === 'lines') {
+                        const shiftFactor = brightness > 127 ? Math.round(scale * 0.25 * strength) : 0;
+                        ctx.fillStyle = '#000000';
+                        ctx.fillRect(outX + shiftFactor, outY, Math.max(1, scale / 2), scale);
+                    } 
+                    else if (style === 'checker') {
+                        ctx.fillStyle = '#000000';
+                        if (brightness < 128) {
+                            ctx.fillRect(outX, outY, scale / 2, scale / 2);
+                            ctx.fillRect(outX + scale / 2, outY + scale / 2, scale / 2, scale / 2);
+                        } else {
+                            ctx.fillRect(outX + (scale * 0.15 * strength), outY + (scale * 0.15 * strength), scale / 2, scale / 2);
+                        }
+                    }
+                }
+            }
+        }
+
+        downloadBtn.addEventListener('click', () => {
+            if (!isLoaded) return;
+            const link = document.createElement('a');
+            link.download = 'pixel-optical-illusion.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        });
+    </script>
+</body>
+</html>
